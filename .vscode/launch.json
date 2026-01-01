@@ -1,0 +1,35 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-OrderProductManagerApplication<order-product-manager>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.shivangp0208.projects.order_product_manager.OrderProductManagerApplication",
+            "projectName": "order-product-manager",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "java",
+            "name": "Spring Boot-CustomerManagerApplication<customer-manager>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.shivangp0208.projects.customer_manager.CustomerManagerApplication",
+            "projectName": "customer-manager",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env",
+            "vmArgs": " -Dcom.sun.management.jmxremote"
+        },
+        {
+            "type": "java",
+            "name": "Spring Boot-CustomerOrderApiGatewayApplication<customer-order-api-gateway>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.shivangp0208.projects.customer_order_api_gateway.CustomerOrderApiGatewayApplication",
+            "projectName": "customer-order-api-gateway",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
