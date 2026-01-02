@@ -68,6 +68,7 @@ public class RequestLoginInterceptor implements HandlerInterceptor {
                                         + customer.getCustomerId());
                     }
                 }, () -> {
+                    log.error("addNewCustomer: customer identity not found from customer identity repository");
                     throw new CustomerNotFoundException("CUSTOMER_NOT_FOUND", customerId);
                 });
             } else {

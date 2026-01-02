@@ -87,10 +87,10 @@ public class CustomerServiceImpl implements CustomerService {
             identities.setProvider(splittedSubject[0]);
             log.debug("addNewCustomer: splitted subject's provider = " + splittedSubject[0]);
 
-            identities.setProviderSub(splittedSubject[1]);
+            identities.setProviderUserId(splittedSubject[1]);
             log.debug("addNewCustomer: splitted subject's provider sub claim = " + splittedSubject[1]);
 
-            identities.setProviderUserId(subject);
+            identities.setProviderSub(subject);
             log.debug("addNewCustomer: setting up sub claim from token = " + subject);
 
             log.debug("addNewCustomer: saving new customer identity to db");
