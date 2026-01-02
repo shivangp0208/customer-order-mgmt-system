@@ -70,20 +70,30 @@ public class CustomerServiceImpl implements CustomerService {
         log.debug("addNewCustomer: saving new customer in repo");
         Customer savedCustomer = customerRepository.save(mapper.map(newCustomer, Customer.class));
 
-        // TODO: check for this as Security Context folder is giving error to Security
-        // filter chain
+        log.info("addNewCustomer: checking for customer authorization by getting security context holder obj");
         @Nullable
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication instanceof JwtAuthenticationToken token) {
+            log.debug("addNewCustomer: valid jwt token found = " + token);
+
             CustomerIdentities identities = new CustomerIdentities();
             identities.setCustomerId(savedCustomer.getCustomerId());
-            String subject = token.getToken().getSubject();
-            String[] splittedSubject = subject.split("|");
-            identities.setProvider(splittedSubject[0]);
-            identities.setProviderSub(splittedSubject[1]);
-            identities.setProviderUserId(subject);
+            log.debug("addNewCustomer: setting customer id to customer identity = " + savedCustomer.getCustomerId());
 
+            String subject = token.getToken().getSubject();
+            String[] splittedSubject = subject.split("\\|");
+
+            identities.setProvider(splittedSubject[0]);
+            log.debug("addNewCustomer: splitted subject's provider = " + splittedSubject[0]);
+
+            identities.setProviderSub(splittedSubject[1]);
+            log.debug("addNewCustomer: splitted subject's provider sub claim = " + splittedSubject[1]);
+
+            identities.setProviderUserId(subject);
+            log.debug("addNewCustomer: setting up sub claim from token = " + subject);
+
+            log.debug("addNewCustomer: saving new customer identity to db");
             customerIdentitiesRepository.save(identities);
         }
 

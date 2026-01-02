@@ -19,7 +19,7 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new RequestLoginInterceptor(customerIdentitiesRepository))
                 .addPathPatterns("/api/v1/customers/*");
-        registry.addInterceptor(null)
+        registry.addInterceptor(new RequestSignupInterceptor(customerIdentitiesRepository))
                 .includeHttpMethods(HttpMethod.POST)
                 .addPathPatterns("/api/v1/customers");
     }
