@@ -1,0 +1,14 @@
+package com.shivangp0208.projects.order_product_manager.service;
+
+import com.shivangp0208.projects.order_product_manager.models.CustomerDTO;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
+@FeignClient(name = "customer-service", url = "http://localhost:8081", path = "/api/v1/customers")
+public interface FeignClientService {
+
+    @GetMapping("/{customerId}")
+    public ResponseEntity<CustomerDTO> getOneCustomer(@PathVariable Long customerId);
+}
