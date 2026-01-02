@@ -1,13 +1,21 @@
 package com.shivangp0208.projects.customer_manager.service;
 
 import java.util.Optional;
+
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.github.dozermapper.core.Mapper;
 import com.shivangp0208.projects.customer_manager.domain.Customer;
+import com.shivangp0208.projects.customer_manager.domain.CustomerIdentities;
 import com.shivangp0208.projects.customer_manager.models.CustomerDTO;
+import com.shivangp0208.projects.customer_manager.repository.CustomerIdentitiesRepository;
 import com.shivangp0208.projects.customer_manager.repository.CustomerRepository;
 import com.shivangp0208.projects.customer_manager.web.exceptions.CustomerNotFoundException;
 
@@ -20,6 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
+    private final CustomerIdentitiesRepository customerIdentitiesRepository;
     private final Mapper mapper;
 
     @Override
@@ -48,6 +57,7 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
+    @Transactional
     public CustomerDTO addNewCustomer(CustomerDTO customerDTO) {
         log.debug("addNewCustomer: adding new customer in repo");
 
@@ -59,6 +69,23 @@ public class CustomerServiceImpl implements CustomerService {
 
         log.debug("addNewCustomer: saving new customer in repo");
         Customer savedCustomer = customerRepository.save(mapper.map(newCustomer, Customer.class));
+
+        // TODO: check for this as Security Context folder is giving error to Security
+        // filter chain
+        @Nullable
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication instanceof JwtAuthenticationToken token) {
+            CustomerIdentities identities = new CustomerIdentities();
+            identities.setCustomerId(savedCustomer.getCustomerId());
+            String subject = token.getToken().getSubject();
+            String[] splittedSubject = subject.split("|");
+            identities.setProvider(splittedSubject[0]);
+            identities.setProviderSub(splittedSubject[1]);
+            identities.setProviderUserId(subject);
+
+            customerIdentitiesRepository.save(identities);
+        }
 
         return mapper.map(savedCustomer, CustomerDTO.class);
     }
