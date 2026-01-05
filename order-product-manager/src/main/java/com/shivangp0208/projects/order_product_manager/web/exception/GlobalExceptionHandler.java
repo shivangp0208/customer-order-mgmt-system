@@ -37,4 +37,13 @@ public class GlobalExceptionHandler {
         return new CustomizedErrorResponse(HttpStatus.NOT_FOUND.value(), ex.getMessage(),
                 "Unable to find customer detail with id " + ex.getCustomerId());
     }
+
+    @ExceptionHandler(value = UnauthorizedAccessException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public CustomizedErrorResponse handleUnauthorizedAccessException(UnauthorizedAccessException ex) {
+        log.debug("handleUnauthorizedAccessException: handling exception in controller advice");
+
+        return new CustomizedErrorResponse(HttpStatus.UNAUTHORIZED.value(),
+                "UNAUTHORIZED_REQUEST", ex.getMessage());
+    }
 }
