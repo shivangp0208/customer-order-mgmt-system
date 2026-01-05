@@ -15,6 +15,7 @@ import org.springframework.web.servlet.HandlerMapping;
 import com.shivangp0208.projects.customer_manager.domain.CustomerIdentities;
 import com.shivangp0208.projects.customer_manager.repository.CustomerIdentitiesRepository;
 import com.shivangp0208.projects.customer_manager.web.exceptions.CustomerNotFoundException;
+import com.shivangp0208.projects.customer_manager.web.exceptions.InvalidPathVariableException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -36,12 +37,12 @@ public class RequestInterceptor implements HandlerInterceptor {
         Map<String, String> pathVariables = (Map<String, String>) request
                 .getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
 
-        Long customerId = Long.parseLong(pathVariables.get("customerId"));
-        log.debug("RequestInterceptor: customer id in path varaible = " + customerId);
-
-        if (customerId == null) {
-            log.error("RequestInterceptor: unable to find customer id in path variable");
-            throw new RuntimeException("Unable to find the customer id in path variable");
+        Long customerId;
+        try {
+            customerId = Long.parseLong(pathVariables.get("customerId"));
+            log.debug("RequestInterceptor: customer id in path varaible = " + customerId);
+        } catch (NumberFormatException e) {
+            throw new InvalidPathVariableException(e.getMessage());
         }
 
         log.debug(
