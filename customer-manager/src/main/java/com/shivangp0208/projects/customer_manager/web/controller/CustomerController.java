@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
@@ -18,7 +19,6 @@ import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -68,7 +68,7 @@ public class CustomerController {
         return new ResponseEntity<>(customerService.addNewCustomer(customerDTO), HttpStatus.CREATED);
     }
 
-    @RequestMapping(path = "/{customerId}", method = RequestMethod.DELETE)
+    @DeleteMapping("/{customerId}")
     @ResponseStatus(code = HttpStatus.NO_CONTENT)
     public void deleteCustomer(@PathVariable Long customerId) {
         customerService.deleteCustomer(customerId);

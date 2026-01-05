@@ -23,45 +23,46 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RequiredArgsConstructor
-public class RequestLoginInterceptor implements HandlerInterceptor {
+public class RequestInterceptor implements HandlerInterceptor {
     private final CustomerIdentitiesRepository customerIdentitiesRepository;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
 
-        log.info("RequestLoginInterceptor: authenticating request with path info = " + request.getPathInfo());
-        log.info("RequestLoginInterceptor: authenticating request with servlet path = " + request.getServletPath());
+        log.info("RequestInterceptor: authenticating request with path info = " + request.getPathInfo());
+        log.info("RequestInterceptor: authenticating request with servlet path = " + request.getServletPath());
 
         Map<String, String> pathVariables = (Map<String, String>) request
                 .getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
 
         Long customerId = Long.parseLong(pathVariables.get("customerId"));
-        log.debug("RequestLoginInterceptor: customer id in path varaible = " + customerId);
+        log.debug("RequestInterceptor: customer id in path varaible = " + customerId);
 
         if (customerId == null) {
+            log.error("RequestInterceptor: unable to find customer id in path variable");
             throw new RuntimeException("Unable to find the customer id in path variable");
         }
 
         log.debug(
-                "RequestLoginInterceptor: fetching the user id related to sub claim of the token recived from gateway");
+                "RequestInterceptor: fetching the user id related to sub claim of the token recived from gateway");
         @Nullable
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication instanceof JwtAuthenticationToken token) {
-            log.debug("RequestLoginInterceptor: token from api gateway = " + token);
+            log.debug("RequestInterceptor: token from api gateway = " + token);
             if (token.isAuthenticated()) {
-                log.debug("RequestLoginInterceptor: token is authenticated valid token received");
+                log.debug("RequestInterceptor: token is authenticated valid token received");
                 String subject = token.getToken().getSubject();
 
                 Optional<CustomerIdentities> customerIdentity = customerIdentitiesRepository.findByProviderSub(subject);
 
                 customerIdentity.ifPresentOrElse(customer -> {
                     log.debug(
-                            "RequestLoginInterceptor: received valid customer detail base on sub claim of token"
+                            "RequestInterceptor: received valid customer detail base on sub claim of token"
                                     + customerIdentity);
                     if (customer.getCustomerId() != customerId) {
-                        log.error("RequestLoginInterceptor: invalid request with customer id " + customerId
+                        log.error("RequestInterceptor: invalid request with customer id " + customerId
                                 + " invalid token, or wrong request");
                         throw new InvalidEndpointRequestException("Invalid Request",
                                 "You are not able to see the details of another user, your customer id is"
@@ -72,7 +73,7 @@ public class RequestLoginInterceptor implements HandlerInterceptor {
                     throw new CustomerNotFoundException("CUSTOMER_NOT_FOUND", customerId);
                 });
             } else {
-                log.error("RequestLoginInterceptor: invalid token, token is not authenticated");
+                log.error("RequestInterceptor: invalid token, token is not authenticated");
                 throw new InvalidBearerTokenException("give token " + token + " is invalid");
             }
         }

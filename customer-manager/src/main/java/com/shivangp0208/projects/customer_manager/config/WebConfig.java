@@ -17,7 +17,8 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(new RequestLoginInterceptor(customerIdentitiesRepository))
+        registry.addInterceptor(new RequestInterceptor(customerIdentitiesRepository))
+                .excludeHttpMethods(HttpMethod.POST)
                 .addPathPatterns("/api/v1/customers/*");
         registry.addInterceptor(new RequestSignupInterceptor(customerIdentitiesRepository))
                 .includeHttpMethods(HttpMethod.POST)
