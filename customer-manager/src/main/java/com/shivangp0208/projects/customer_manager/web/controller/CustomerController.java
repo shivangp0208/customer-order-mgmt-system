@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import com.shivangp0208.projects.customer_manager.config.PaginationProperties;
@@ -78,5 +79,11 @@ public class CustomerController {
     public ResponseEntity<CustomerDTO> updateCustomer(@PathVariable Long customerId,
             @RequestBody CustomerDTO customerDTO) {
         return new ResponseEntity<>(customerService.updateCustomer(customerId, customerDTO), HttpStatus.CREATED);
+    }
+
+    @PatchMapping("/{customerId}")
+    public ResponseEntity<CustomerDTO> updateCustomerTier(@PathVariable Long customerId,
+            @RequestBody CustomerDTO customerDTO) {
+        return new ResponseEntity<>(customerService.updateCustomerTier(customerId, customerDTO), HttpStatus.OK);
     }
 }

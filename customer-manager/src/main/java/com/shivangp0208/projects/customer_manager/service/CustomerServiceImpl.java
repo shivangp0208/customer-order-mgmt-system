@@ -135,4 +135,28 @@ public class CustomerServiceImpl implements CustomerService {
         return mapper.map(customerOptional.get(), CustomerDTO.class);
     }
 
+    @Override
+    public CustomerDTO updateCustomerTier(Long customerId, CustomerDTO customerDTO) {
+        log.info("updateCustomerTier: updating customer tier by given id");
+
+        log.debug("updateCustomerTier: fetching customer by customer id");
+        Optional<Customer> customerOptional = customerRepository.findById(customerId);
+
+        customerOptional.ifPresentOrElse(customer -> {
+            customer.setCustomerName(customerDTO.getCustomerName() != null
+                    ? customerDTO.getCustomerName()
+                    : customer.getCustomerName());
+
+            customer.setCustomerTier(customerDTO.getCustomerTier() != null
+                    ? customerDTO.getCustomerTier()
+                    : customer.getCustomerTier());
+        }, () -> {
+            log.error("updateCustomerTier: invalid customer id, unable to find customer with given id");
+            throw new CustomerNotFoundException("CUSTOMER_NOT_FOUND", customerId);
+        });
+
+        log.debug("updateCustomerTier: success updating the customer tier");
+        return mapper.map(customerOptional.get(), CustomerDTO.class);
+    }
+
 }

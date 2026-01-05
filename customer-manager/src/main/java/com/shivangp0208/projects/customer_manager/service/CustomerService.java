@@ -15,4 +15,6 @@ public interface CustomerService {
     public void deleteCustomer(Long customerId);
 
     public CustomerDTO updateCustomer(Long customerId, CustomerDTO customerDTO);
+
+    public CustomerDTO updateCustomerTier(Long customerId, CustomerDTO customerDTO);
 }
