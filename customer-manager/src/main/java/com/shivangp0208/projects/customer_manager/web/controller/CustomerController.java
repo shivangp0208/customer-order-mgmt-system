@@ -82,7 +82,7 @@ public class CustomerController {
     }
 
     @PatchMapping("/{customerId}")
-    public ResponseEntity<CustomerDTO> updateCustomerTier(@PathVariable Long customerId,
+    public ResponseEntity<CustomerDTO> updateCustomerDetail(@PathVariable Long customerId,
             @RequestBody CustomerDTO customerDTO) {
         return new ResponseEntity<>(customerService.updateCustomerTier(customerId, customerDTO), HttpStatus.OK);
     }

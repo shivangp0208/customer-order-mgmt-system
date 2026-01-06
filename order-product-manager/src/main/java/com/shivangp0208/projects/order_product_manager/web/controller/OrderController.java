@@ -5,7 +5,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.shivangp0208.projects.order_product_manager.config.PaginationProperties;
+import com.shivangp0208.projects.order_product_manager.models.CustomerDTO;
 import com.shivangp0208.projects.order_product_manager.models.OrderDTO;
+import com.shivangp0208.projects.order_product_manager.service.FeignClientService;
 import com.shivangp0208.projects.order_product_manager.service.OrderService;
 
 import lombok.RequiredArgsConstructor;
@@ -22,6 +24,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -35,6 +38,7 @@ public class OrderController {
 
     private final OrderService orderService;
     private final PaginationProperties paginationProperties;
+    private final FeignClientService feignClientService;
 
     @GetMapping("/customers/{customerId}/orders")
     public ResponseEntity<Page<OrderDTO>> findAllOrders(
@@ -115,5 +119,11 @@ public class OrderController {
     @GetMapping("/orders/by-customer")
     public Map<Long, List<OrderDTO>> findAllOrdersGroupedByCustomer() {
         return orderService.getAllOrdersGroupedByCustomer();
+    }
+
+    @PatchMapping("/customers/{customerId}")
+    public ResponseEntity<CustomerDTO> updateCustomer(@PathVariable Long customerId,
+            @RequestBody CustomerDTO customerDTO) {
+        return feignClientService.updateCustomerTier(customerId, customerDTO);
     }
 }
